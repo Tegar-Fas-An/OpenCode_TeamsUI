@@ -4,6 +4,12 @@
   box-sizing: border-box;
 }
 
+html,
+body {
+  height: 100%;
+  overflow: hidden; /* cegah seluruh halaman geser; hanya .chat-body & .session-list yang scroll */
+}
+
 body {
   font-family: 'Segoe UI', system-ui, sans-serif;
   background: #f9fafb;
@@ -12,20 +18,24 @@ body {
 
 #app {
   height: 100vh;
+  overflow: hidden;
 }
 
 .layout {
   display: flex;
   height: 100vh;
+  overflow: hidden;
 }
 
 /* Sidebar */
 .sidebar {
   width: 260px;
+  flex-shrink: 0; /* sidebar tidak menyusut/melebar */
   background: #ffffff;
   border-right: 1px solid #e5e7eb;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
 }
 
 .sidebar-header {
@@ -58,8 +68,10 @@ body {
 .session-list {
   flex: 1;
   overflow-y: auto;
+  overflow-x: hidden;
   padding: 8px;
   list-style: none;
+  min-height: 0;
 }
 
 .session-list li {
@@ -103,13 +115,18 @@ body {
   flex: 1;
   display: flex;
   flex-direction: column;
-  min-width: 0;
+  min-width: 0; /* cegah konten lebar memaksa layout melebar */
+  overflow: hidden;
 }
 
 .chat-header {
   padding: 14px 20px;
   border-bottom: 1px solid #e5e7eb;
   background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 }
 
 .chat-header h2 {
@@ -118,15 +135,421 @@ body {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  min-width: 0;
+}
+
+/* Toolbar: model select + aksi */
+.chat-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.model-select {
+  padding: 5px 8px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 12px;
+  background: #ffffff;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.btn-action {
+  border: 1px solid #d1d5db;
+  background: #ffffff;
+  color: #374151;
+  padding: 5px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.btn-action:hover:not(:disabled) {
+  background: #f3f4f6;
+}
+
+.btn-action:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-action.danger {
+  border-color: #fecaca;
+  color: #b91c1c;
+  background: #fef2f2;
+}
+
+.btn-action.danger:hover:not(:disabled) {
+  background: #fee2e2;
+}
+
+.btn-action.stop {
+  border-color: #fca5a5;
+  color: #ffffff;
+  background: #dc2626;
+  font-weight: 600;
+}
+
+.btn-action.stop:hover:not(:disabled) {
+  background: #b91c1c;
 }
 
 .chat-body {
   flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  min-height: 0;
+  padding: 16px 20px;
   display: flex;
-  align-items: center;
-  justify-content: center;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.chat-body p {
   color: #9ca3af;
   font-size: 14px;
+  text-align: center;
+  margin: auto;
+}
+
+/* Chat bubbles */
+.chat-msg {
+  max-width: 75%;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.chat-msg.user {
+  align-self: flex-end;
+  background: #2563eb;
+  color: #ffffff;
+  border-bottom-right-radius: 4px;
+}
+
+.chat-msg.assistant {
+  align-self: flex-start;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-bottom-left-radius: 4px;
+}
+
+.chat-msg-role {
+  font-size: 11px;
+  font-weight: 600;
+  opacity: 0.75;
+  margin-bottom: 4px;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.chat-msg-time {
+  font-weight: 400;
+}
+
+.chat-msg-text {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* Part di dalam bubble: kolom terpisah per jenis */
+.chat-part {
+  margin: 6px 0;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.chat-part-body {
+  font-size: 14px;
+}
+
+/* Thought (reasoning) */
+.chat-part-reasoning {
+  background: rgba(0, 0, 0, 0.07);
+  border-left: 3px solid #a78bfa;
+  padding: 8px 10px;
+}
+
+.chat-part-reasoning .chat-part-body {
+  font-size: 12px;
+  opacity: 0.9;
+  font-style: italic;
+}
+
+/* Tool */
+.chat-part-tool {
+  background: rgba(0, 0, 0, 0.07);
+  border-left: 3px solid #34d399;
+  padding: 8px 10px;
+}
+
+/* Judul tool pakai font monospace */
+.chat-part-tool .collapsible-part-title {
+  font-family: Consolas, monospace;
+  text-transform: none;
+  font-weight: 600;
+  font-size: 12px;
+}
+
+.chat-part-tool-input {
+  margin-top: 4px;
+  font-size: 11px;
+  font-family: Consolas, monospace;
+  background: rgba(0, 0, 0, 0.08);
+  padding: 6px 8px;
+  border-radius: 4px;
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 140px;
+  overflow-y: auto;
+}
+
+.chat-part-tool-output {
+  margin-top: 6px;
+}
+
+.chat-part-sublabel {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  opacity: 0.7;
+  margin-bottom: 2px;
+}
+
+.chat-part-tool-output-text {
+  font-size: 11px;
+  font-family: Consolas, monospace;
+  background: rgba(0, 0, 0, 0.1);
+  padding: 6px 8px;
+  border-radius: 4px;
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 200px;
+  overflow-y: auto;
+  border-left: 2px solid #34d399;
+}
+
+/* Text biasa */
+.chat-part-text .chat-part-body {
+  white-space: normal;
+}
+
+/* Markdown di dalam bubble */
+.chat-part-text p {
+  margin: 4px 0;
+}
+
+.chat-part-text p:first-child {
+  margin-top: 0;
+}
+
+.chat-part-text p:last-child {
+  margin-bottom: 0;
+}
+
+.chat-part-text code {
+  font-family: Consolas, monospace;
+  font-size: 12px;
+  background: rgba(0, 0, 0, 0.1);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+
+.chat-part-text pre {
+  background: rgba(0, 0, 0, 0.12);
+  padding: 8px 10px;
+  border-radius: 6px;
+  overflow-x: auto;
+  margin: 6px 0;
+}
+
+.chat-part-text pre code {
+  background: none;
+  padding: 0;
+}
+
+.chat-part-text ul,
+.chat-part-text ol {
+  margin: 4px 0;
+  padding-left: 20px;
+}
+
+.chat-part-text li {
+  margin: 2px 0;
+}
+
+.chat-part-text a {
+  color: #2563eb;
+  text-decoration: underline;
+}
+
+.chat-msg.user .chat-part-text a {
+  color: #bfdbfe;
+}
+
+.chat-part-text blockquote {
+  border-left: 3px solid rgba(0, 0, 0, 0.2);
+  padding-left: 10px;
+  margin: 6px 0;
+  opacity: 0.85;
+}
+
+.chat-part-text table {
+  border-collapse: collapse;
+  margin: 6px 0;
+  font-size: 12px;
+}
+
+.chat-part-text th,
+.chat-part-text td {
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  padding: 4px 8px;
+}
+
+.chat-part-text h1,
+.chat-part-text h2,
+.chat-part-text h3,
+.chat-part-text h4 {
+  margin: 8px 0 4px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.chat-part-text hr {
+  border: none;
+  border-top: 1px solid rgba(0, 0, 0, 0.15);
+  margin: 8px 0;
+}
+
+/* Aktivitas realtime (thinking / tool / step) */
+.chat-activity {
+  align-self: flex-start;
+  max-width: 75%;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  font-size: 12px;
+  color: #92400e;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.chat-activity .activity-body {
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 140px;
+  overflow-y: auto;
+}
+
+/* Bagian collapsible (thought / tool / step) - bisa dibuka/tutup oleh user */
+.collapsible-part {
+  margin: 0;
+}
+
+.collapsible-part-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px 2px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: inherit;
+  opacity: 0.85;
+  width: 100%;
+  text-align: left;
+}
+
+.collapsible-part-header:hover {
+  opacity: 1;
+}
+
+.collapsible-part-arrow {
+  display: inline-block;
+  transition: transform 0.15s ease;
+  font-size: 9px;
+}
+
+.collapsible-part-arrow.open {
+  transform: rotate(90deg);
+}
+
+.collapsible-part-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.collapsible-part-body {
+  margin-top: 4px;
+}
+
+/* Tombol toggle Autoscroll di toolbar */
+.autoscroll-toggle {
+  font-size: 11px;
+  padding: 4px 10px;
+}
+
+.autoscroll-toggle.on {
+  background: #10b981;
+  border-color: #10b981;
+  color: #ffffff;
+}
+
+.autoscroll-toggle.off {
+  background: #f3f4f6;
+  border-color: #d1d5db;
+  color: #6b7280;
+}
+
+.chat-activity .activity-tool {
+  font-family: Consolas, monospace;
+  font-size: 11px;
+  color: #78350f;
+  background: #fef3c7;
+  padding: 2px 6px;
+  border-radius: 4px;
+  display: inline-block;
+}
+
+/* Streaming bubble (teks assistant yang masih diketik) */
+.chat-msg.streaming {
+  border: 1px dashed #93c5fd;
+}
+
+.chat-msg.streaming .chat-msg-text::after {
+  content: '▍';
+  animation: blink 1s step-start infinite;
+  color: #2563eb;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* Status "sedang memproses" */
+.processing-indicator {
+  align-self: flex-start;
+  font-size: 12px;
+  color: #6b7280;
+  padding: 6px 12px;
+  background: #f3f4f6;
+  border-radius: 8px;
+  font-style: italic;
 }
 
 .chat-input-bar {
@@ -135,6 +558,7 @@ body {
   background: #ffffff;
   display: flex;
   gap: 8px;
+  flex-shrink: 0;
 }
 
 .chat-input-bar input {
@@ -184,4 +608,10 @@ body {
   background: #f0fdf4;
   color: #15803d;
   border-bottom-color: #bbf7d0;
+}
+
+.status-bar.busy {
+  background: #eff6ff;
+  color: #1d4ed8;
+  border-bottom-color: #bfdbfe;
 }
