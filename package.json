@@ -1,0 +1,25 @@
+{
+  "name": "opencode-teamsui",
+  "version": "0.1.0",
+  "description": "OpenCode Teams Control Panel - A Tauri desktop app for monitoring agent teams",
+  "private": true,
+  "scripts": {
+    "dev": "vite",
+    "tauri": "tauri",
+    "build": "tsc -p src/tsconfig.json && vite build",
+    "tauri-build": "tauri build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2.0.0",
+    "react": "^18.3.0",
+    "react-dom": "^18.3.0"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.0",
+    "@types/react-dom": "^18.3.0",
+    "@vitejs/plugin-react-swc": "^4.0.0",
+    "typescript": "^5.9.0",
+    "vite": "^6.0.0"
+  }
+}
